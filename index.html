@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+    <title>Label Printer</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+
+            margin: 0;
+            padding: 0;
+
+            width: 100%;
+            height: 100%;
+
+            font-family: Arial, sans-serif;
+
+            background: #eeeeee;
+
+            overflow-x: hidden;
+        }
+
+
+        /* =========================================
+           MAIN APPLICATION
+        ========================================= */
+
+        .app {
+
+            width: 100%;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            padding: 3vh 3vw;
+
+            gap: 2vh;
+        }
+
+
+        /* =========================================
+           TITLE
+        ========================================= */
+
+        h1 {
+
+            margin: 0;
+
+            font-size: clamp(22px, 3vw, 34px);
+
+            text-align: center;
+
+            color: #111111;
+        }
+
+
+        /* =========================================
+           LABEL SCREEN AREA
+
+           Ratio:
+           220 : 100
+
+           = 22 : 10
+        ========================================= */
+
+        .label {
+
+            width: min(94vw, 1400px);
+
+            aspect-ratio: 22 / 10;
+
+            background: white;
+
+            border: 2px solid #cccccc;
+
+            position: relative;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 3px 15px rgba(0, 0, 0, 0.15);
+
+            flex-shrink: 0;
+        }
+
+
+        /* =========================================
+           TEXT AREA
+        ========================================= */
+
+        #labelText {
+
+            width: 100%;
+
+            height: 100%;
+
+            border: none;
+
+            outline: none;
+
+            resize: none;
+
+            padding: 4%;
+
+            background: white;
+
+            font-family: Arial, sans-serif;
+
+            font-size: 60px;
+
+            font-weight: bold;
+
+            line-height: 1.15;
+
+            text-align: center;
+
+            overflow: hidden;
+
+            display: block;
+        }
+
+
+        #labelText::placeholder {
+
+            color: #999999;
+
+            opacity: 1;
+        }
+
+
+        /* =========================================
+           PRINT BUTTON
+        ========================================= */
+
+        .print-button {
+
+            width: min(90vw, 400px);
+
+            height: clamp(55px, 8vh, 75px);
+
+            border: none;
+
+            border-radius: 12px;
+
+            background: #111111;
+
+            color: white;
+
+            font-size: clamp(20px, 3vw, 28px);
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            touch-action: manipulation;
+        }
+
+
+        .print-button:hover {
+
+            background: #333333;
+        }
+
+
+        .print-button:active {
+
+            transform: scale(0.98);
+        }
+
+
+        /* =========================================
+           SMALL TABLETS / PHONES
+        ========================================= */
+
+        @media screen and (max-width: 700px) {
+
+            .app {
+
+                padding: 15px;
+
+                gap: 15px;
+            }
+
+
+            .label {
+
+                width: 96vw;
+            }
+
+
+            #labelText {
+
+                padding: 3%;
+
+            }
+
+
+            .print-button {
+
+                width: 90vw;
+            }
+
+        }
+
+
+        /* =========================================
+           VERY SMALL SCREENS
+        ========================================= */
+
+        @media screen and (max-width: 450px) {
+
+            .app {
+
+                padding: 10px;
+
+                gap: 10px;
+            }
+
+
+            .label {
+
+                width: 96vw;
+            }
+
+
+            .print-button {
+
+                width: 96vw;
+
+                border-radius: 8px;
+            }
+
+        }
+
+
+        /* =========================================
+           PRINT SETTINGS
+
+           REAL LABEL:
+           100mm × 220mm
+
+           PORTRAIT
+        ========================================= */
+
+        @page {
+
+            size: 100mm 220mm;
+
+            margin: 0;
+        }
+
+
+        /* =========================================
+           PRINT MODE
+        ========================================= */
+
+        @media print {
+
+            html,
+            body {
+
+                width: 100mm;
+
+                height: 220mm;
+
+                margin: 0;
+
+                padding: 0;
+
+                background: white;
+
+                overflow: hidden;
+            }
+
+
+            .app {
+
+                width: 100mm;
+
+                height: 220mm;
+
+                min-height: 220mm;
+
+                margin: 0;
+
+                padding: 0;
+
+                display: block;
+
+                position: relative;
+            }
+
+
+            h1 {
+
+                display: none !important;
+            }
+
+
+            .print-button {
+
+                display: none !important;
+            }
+
+
+            /* =====================================
+               REAL PRINT LABEL
+
+               100mm × 220mm
+            ===================================== */
+
+            .label {
+
+                width: 100mm;
+
+                height: 220mm;
+
+                margin: 0;
+
+                padding: 0;
+
+                border: none;
+
+                box-shadow: none;
+
+                position: relative;
+
+                overflow: hidden;
+            }
+
+
+            /* =====================================
+               ROTATED SCREEN CONTENT
+
+               SCREEN:
+               220 × 100
+
+               PRINT:
+               100 × 220
+            ===================================== */
+
+            #labelText {
+
+                position: absolute;
+
+                width: 220mm;
+
+                height: 100mm;
+
+                left: 0;
+
+                top: 0;
+
+                padding: 4%;
+
+                border: none;
+
+                background: white;
+
+                font-family: Arial, sans-serif;
+
+                font-weight: bold;
+
+                line-height: 1.15;
+
+                text-align: center;
+
+                overflow: hidden;
+
+                transform-origin: top left;
+
+                transform:
+                    rotate(90deg)
+                    translateY(-100%);
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =========================================
+         TITLE
+    ========================================== -->
+
+    <h1>
+        Label Printer
+    </h1>
+
+
+    <!-- =========================================
+         LABEL
+    ========================================== -->
+
+    <div class="label">
+
+        <textarea
+            id="labelText"
+            placeholder="Type here..."
+            autofocus></textarea>
+
+    </div>
+
+
+    <!-- =========================================
+         PRINT BUTTON
+    ========================================== -->
+
+    <button
+        class="print-button"
+        onclick="printLabel()">
+
+        🖨 Print
+
+    </button>
+
+
+</div>
+
+
+<script>
+
+
+    const textarea =
+        document.getElementById("labelText");
+
+
+    /* =========================================
+       AUTO FIT SETTINGS
+    ========================================= */
+
+    const MIN_FONT_SIZE = 8;
+
+    const MAX_FONT_SIZE = 300;
+
+
+    /* =========================================
+       AUTO FIT TEXT
+    ========================================= */
+
+    function autoFitText() {
+
+        let fontSize = MAX_FONT_SIZE;
+
+
+        textarea.style.fontSize =
+            fontSize + "px";
+
+
+        /*
+         * Reduce the font size until
+         * the complete text fits.
+         */
+
+        while (
+
+            (
+                textarea.scrollHeight >
+                textarea.clientHeight
+
+                ||
+
+                textarea.scrollWidth >
+                textarea.clientWidth
+            )
+
+            &&
+
+            fontSize > MIN_FONT_SIZE
+        ) {
+
+            fontSize--;
+
+            textarea.style.fontSize =
+                fontSize + "px";
+        }
+
+    }
+
+
+    /* =========================================
+       TEXT INPUT
+    ========================================= */
+
+    textarea.addEventListener(
+        "input",
+        function () {
+
+            autoFitText();
+
+        }
+    );
+
+
+    /* =========================================
+       PRINT
+    ========================================= */
+
+    function printLabel() {
+
+        const text =
+            textarea.value.trim();
+
+
+        if (text === "") {
+
+            alert(
+                "Please enter some text first."
+            );
+
+            textarea.focus();
+
+            return;
+        }
+
+
+        /*
+         * Calculate the final font size
+         * before printing.
+         */
+
+        autoFitText();
+
+
+        window.print();
+
+    }
+
+
+    /* =========================================
+       INITIAL
+    ========================================= */
+
+    window.addEventListener(
+        "load",
+        function () {
+
+            autoFitText();
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+
+</html>
+
