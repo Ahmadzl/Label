@@ -149,10 +149,10 @@
 
         .label-content {
             position: absolute;
-            left: 8mm;
-            right: 8mm;
-            top: 7mm;
-            bottom: 23mm;
+            left: 3mm;
+            right: 3mm;
+            top: 3mm;
+            bottom: 18mm;
 
             display: flex;
             justify-content: center;
@@ -178,12 +178,16 @@
 
         .label-number {
             position: absolute;
-            right: 9mm;
-            bottom: 7mm;
+            right: 3mm;
+            bottom: 3mm;
             font-weight: 800;
             line-height: 1;
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
+        }
+
+        .label-number:empty {
+            display: none;
         }
 
         /* ==============================
@@ -261,6 +265,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100mm !important;
+                height: 200mm !important;
                 background: white !important;
             }
 
@@ -270,12 +275,17 @@
 
             #printArea {
                 display: block !important;
+                width: 100mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .print-copy {
                 width: 100mm;
                 height: 200mm;
                 position: relative;
+                margin: 0 !important;
+                padding: 0 !important;
                 overflow: hidden;
 
                 break-after: page;
@@ -294,6 +304,7 @@
                 position: absolute;
                 left: 100mm;
                 top: 0;
+                margin: 0 !important;
                 transform-origin: top left;
                 transform: rotate(90deg);
             }
@@ -339,7 +350,7 @@
                     min="1"
                     max="500"
                     step="1"
-                    value="1"
+                    placeholder="Optional"
                     inputmode="numeric">
             </label>
 
@@ -377,7 +388,7 @@
 
                         <div
                             class="label-number"
-                            id="previewNumber">1/1</div>
+                            id="previewNumber"></div>
 
                     </div>
 
@@ -470,6 +481,8 @@
         ============================== */
 
         function validCount() {
+
+            if (countInput.value.trim() === '') return null;
 
             const value = Number(countInput.value);
 
@@ -581,7 +594,7 @@
 
             numberElement.textContent = number;
 
-            fitNumber(numberElement);
+            if (number) fitNumber(numberElement);
 
             fitText(
                 textElement,
@@ -617,7 +630,7 @@
             populateDesign(
                 previewDesign,
                 textInput.value,
-                count ? '1/' + count : '1/?'
+                count ? '1/' + count : ''
             );
 
             scalePreview();
@@ -683,9 +696,10 @@
             }
 
 
+            const hasCount = countInput.value.trim() !== '';
             const count = validCount();
 
-            if (count === null) {
+            if (hasCount && count === null) {
 
                 alert(
                     'Enter a whole number of pallets between 1 and 500.'
@@ -707,7 +721,7 @@
                 document.createDocumentFragment();
 
 
-            for (let i = 1; i <= count; i++) {
+            for (let i = 1; i <= (count ?? 1); i++) {
 
                 const copy = document.createElement('div');
 
@@ -753,7 +767,7 @@
                     populateDesign(
                         copy.firstElementChild,
                         text,
-                        (index + 1) + '/' + count
+                        count ? (index + 1) + '/' + count : ''
                     );
 
                 }
@@ -805,9 +819,9 @@
 
                 const design = copy.firstElementChild;
 
-                fitNumber(
-                    design.querySelector('.label-number')
-                );
+                if (design.querySelector('.label-number').textContent) {
+                    fitNumber(design.querySelector('.label-number'));
+                }
 
                 fitText(
                     design.querySelector('.label-text'),
